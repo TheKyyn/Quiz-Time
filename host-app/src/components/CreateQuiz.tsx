@@ -23,9 +23,9 @@ export function CreateQuiz({ onSubmit }: CreateQuizProps) {
   const [title, setTitle] = useState('');
   const [questions, setQuestions] = useState<QuestionDraft[]>([emptyQuestion()]);
 
-  const updateQuestion = (index: number, field: keyof QuestionDraft, value: unknown) => {
+  const updateQuestion = <K extends keyof QuestionDraft>(index: number, field: K, value: QuestionDraft[K]) => {
     const updated = [...questions];
-    (updated[index] as Record<string, unknown>)[field] = value;
+    updated[index] = { ...updated[index], [field]: value };
     setQuestions(updated);
   };
 

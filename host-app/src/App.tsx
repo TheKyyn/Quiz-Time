@@ -21,7 +21,6 @@ export default function App() {
   const [phase, setPhase] = useState<QuizPhase | 'create'>('create');
   const [quizCode, setQuizCode] = useState('');
   const [players, setPlayers] = useState<Player[]>([]);
-  const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQuestion, setCurrentQuestion] = useState<QuestionForPlayer | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [totalQuestions, setTotalQuestions] = useState(0);
@@ -77,13 +76,11 @@ export default function App() {
         setPhase('create');
         setQuizCode('');
         setPlayers([]);
-        setQuestions([]);
         break;
     }
   }, [lastMessage]);
 
   const handleCreateQuiz = (title: string, questionList: Question[]) => {
-    setQuestions(questionList);
     sendMessage({ type: 'host:create', title, questions: questionList });
   };
 
