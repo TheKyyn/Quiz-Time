@@ -10,17 +10,16 @@ interface ResultsProps {
 export function Results({ question, results, onNext }: ResultsProps) {
   const [widths, setWidths] = useState<number[]>([0, 0, 0, 0]);
 
-  const total = results.distribution.reduce((a, b) => a + b, 0);
-  const percentages = results.distribution.map(count =>
-    total > 0 ? Math.round((count / total) * 100) : 0
-  );
-
   useEffect(() => {
+    const total = results.distribution.reduce((a, b) => a + b, 0);
+    const percentages = results.distribution.map(count =>
+      total > 0 ? Math.round((count / total) * 100) : 0
+    );
     const timer = setTimeout(() => {
       setWidths(percentages);
     }, 50);
     return () => clearTimeout(timer);
-  }, []);
+  }, [results]);
 
   return (
     <div className="card">

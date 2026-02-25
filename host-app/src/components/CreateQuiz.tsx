@@ -66,7 +66,7 @@ export function CreateQuiz({ onSubmit }: CreateQuizProps) {
 
   return (
     <div className="card">
-      <h1>Créer un Quiz</h1>
+      <h1>Creer un Quiz</h1>
 
       <div className="form-group">
         <label>Titre du quiz</label>
@@ -74,18 +74,17 @@ export function CreateQuiz({ onSubmit }: CreateQuizProps) {
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Mon super quiz"
+          placeholder="Ex: Culture generale"
         />
       </div>
 
       {questions.map((q, qIndex) => (
         <div key={qIndex} className="question-form">
-          <div className="question-number">
-            Question {qIndex + 1}
+          <div className="question-header">
+            <span className="question-number">Question {qIndex + 1}</span>
             {questions.length > 1 && (
               <button
-                className="btn btn-danger"
-                style={{ float: 'right', padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}
+                className="btn btn-danger btn-small"
                 onClick={() => removeQuestion(qIndex)}
               >
                 Supprimer
@@ -94,36 +93,40 @@ export function CreateQuiz({ onSubmit }: CreateQuizProps) {
           </div>
 
           <div className="form-group">
+            <label>Question</label>
             <input
               type="text"
               value={q.text}
               onChange={(e) => updateQuestion(qIndex, 'text', e.target.value)}
-              placeholder="Quelle est la capitale de la France ?"
+              placeholder="Ex: Quelle est la capitale de la France ?"
             />
           </div>
 
-          <div className="choices-grid">
-            {q.choices.map((choice, cIndex) => (
-              <div key={cIndex} className="choice-input">
-                <input
-                  type="radio"
-                  name={`correct-${qIndex}`}
-                  checked={q.correctIndex === cIndex}
-                  onChange={() => updateQuestion(qIndex, 'correctIndex', cIndex)}
-                />
-                <input
-                  type="text"
-                  value={choice}
-                  onChange={(e) => updateChoice(qIndex, cIndex, e.target.value)}
-                  placeholder={`Choix ${cIndex + 1}`}
-                  className={`choice-${cIndex}`}
-                />
-              </div>
-            ))}
+          <div className="form-group">
+            <label>Reponses (cochez la bonne reponse)</label>
+            <div className="choices-grid">
+              {q.choices.map((choice, cIndex) => (
+                <div key={cIndex} className={`choice-input ${q.correctIndex === cIndex ? 'correct' : ''}`}>
+                  <input
+                    type="radio"
+                    name={`correct-${qIndex}`}
+                    checked={q.correctIndex === cIndex}
+                    onChange={() => updateQuestion(qIndex, 'correctIndex', cIndex)}
+                    title="Marquer comme bonne reponse"
+                  />
+                  <input
+                    type="text"
+                    value={choice}
+                    onChange={(e) => updateChoice(qIndex, cIndex, e.target.value)}
+                    placeholder={`Reponse ${cIndex + 1}`}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="form-group mt-1">
-            <label>Temps (secondes)</label>
+          <div className="form-group">
+            <label>Temps de reponse</label>
             <select
               value={q.timerSeconds}
               onChange={(e) => updateQuestion(qIndex, 'timerSeconds', Number(e.target.value))}
@@ -144,8 +147,13 @@ export function CreateQuiz({ onSubmit }: CreateQuizProps) {
 
       <div className="mt-2">
         <button className="btn" onClick={handleSubmit} disabled={!isValid}>
-          Créer le quiz
+          Creer le quiz
         </button>
+        {!isValid && (
+          <p style={{ marginTop: '0.5rem', fontSize: '0.85rem', color: '#999' }}>
+            Remplissez le titre, toutes les questions et les 4 reponses pour chaque question.
+          </p>
+        )}
       </div>
     </div>
   );

@@ -79,6 +79,8 @@ export class QuizRoom {
     if (this.answers.has(playerId)) return;
 
     const question = this.questions[this.currentQuestionIndex];
+    if (choiceIndex < 0 || choiceIndex >= question.choices.length) return;
+
     const timestamp = Date.now();
 
     this.answers.set(playerId, { choiceIndex, timestamp });
@@ -125,17 +127,19 @@ export class QuizRoom {
     this.phase = 'results';
     const question = this.questions[this.currentQuestionIndex];
 
-    const distribution = [0, 0, 0, 0];
+    const distribution = question.choices.map(() => 0);
     const playerResults: ResultsData['playerResults'] = {};
 
-    for (const [playerId, answer] of this.answers) {
-      distribution[answer.choiceIndex]++;
+    for (const [odlId, answer] of this.answers) {
+      if (answer.choiceIndex < distribution.length) {
+        distribution[answer.choiceIndex]++;
+      }
       const isCorrect = answer.choiceIndex === question.correctIndex;
       const elapsed = (answer.timestamp - this.questionStartTime) / 1000;
       const remaining = Math.max(0, question.timerSeconds - elapsed);
       const score = isCorrect ? Math.round(1000 * (remaining / question.timerSeconds)) : 0;
 
-      playerResults[playerId] = {
+      playerResults[odlId] = {
         choiceIndex: answer.choiceIndex,
         timestamp: answer.timestamp,
         score,
@@ -177,11 +181,16 @@ export class QuizRoom {
   }
 
   removePlayer(playerId: string): void {
-    const player = this.players.get(playerId);
-    if (player) {
-      player.connected = false;
-    }
+    this.players.delete(playerId);
     this.playerSockets.delete(playerId);
+  }
+
+  checkAllAnswered(): void {
+    if (this.phase !== 'question') return;
+    const connectedCount = this.players.size;
+    if (connectedCount > 0 && this.answers.size >= connectedCount) {
+      this.timeUp();
+    }
   }
 
   getPlayerList(): Player[] {

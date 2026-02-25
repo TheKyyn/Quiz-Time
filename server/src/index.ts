@@ -41,7 +41,7 @@ wss.on('connection', (ws: WebSocket) => {
         const roomCode = socketToRoom.get(ws);
         if (!roomCode) return;
         const room = rooms.get(roomCode);
-        if (!room) return;
+        if (!room || room.hostSocket !== ws) return;
 
         room.start();
         break;
@@ -51,7 +51,7 @@ wss.on('connection', (ws: WebSocket) => {
         const roomCode = socketToRoom.get(ws);
         if (!roomCode) return;
         const room = rooms.get(roomCode);
-        if (!room) return;
+        if (!room || room.hostSocket !== ws) return;
 
         room.nextQuestion();
         break;
@@ -61,7 +61,7 @@ wss.on('connection', (ws: WebSocket) => {
         const roomCode = socketToRoom.get(ws);
         if (!roomCode) return;
         const room = rooms.get(roomCode);
-        if (!room) return;
+        if (!room || room.hostSocket !== ws) return;
 
         room.end();
         rooms.delete(roomCode);
@@ -76,8 +76,14 @@ wss.on('connection', (ws: WebSocket) => {
           return;
         }
 
+        const name = (message.name || '').trim().slice(0, 20);
+        if (!name) {
+          send(ws, { type: 'error', message: 'Nom invalide' });
+          return;
+        }
+
         const playerId = crypto.randomUUID();
-        room.addPlayer(playerId, message.name, ws);
+        room.addPlayer(playerId, name, ws);
         socketToRoom.set(ws, message.quizCode);
         socketToPlayer.set(ws, playerId);
 
@@ -105,11 +111,17 @@ wss.on('connection', (ws: WebSocket) => {
     const roomCode = socketToRoom.get(ws);
     const playerId = socketToPlayer.get(ws);
 
-    if (roomCode && playerId) {
+    if (roomCode) {
       const room = rooms.get(roomCode);
       if (room) {
-        room.removePlayer(playerId);
-        room.broadcastToAll({ type: 'player-left', players: room.getPlayerList() });
+        if (room.hostSocket === ws) {
+          room.end();
+          rooms.delete(roomCode);
+        } else if (playerId) {
+          room.removePlayer(playerId);
+          room.broadcastToAll({ type: 'player-left', players: room.getPlayerList() });
+          room.checkAllAnswered();
+        }
       }
     }
 

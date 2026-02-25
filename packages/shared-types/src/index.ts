@@ -62,5 +62,4 @@ export type ServerMessage =
   | { type: 'results'; data: ResultsData }
   | { type: 'leaderboard'; entries: LeaderboardEntry[] }
   | { type: 'ended' }
-  | { type: 'error'; message: string }
-  | { type: 'sync'; phase: QuizPhase; data: unknown };
+  | { type: 'error'; message: string };
